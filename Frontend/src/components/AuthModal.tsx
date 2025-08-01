@@ -33,7 +33,7 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, mode, onSwitchMo
 
   // Google OAuth Redirect
   const handleGoogleLogin = () => {
-    window.location.href = "https://finbloom-frontend.onrender.com/auth/google";
+    window.location.href = "https://finbloom1-frontend.onrender.com/auth/google";
   };
 
   return (

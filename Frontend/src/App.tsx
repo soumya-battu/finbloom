@@ -28,7 +28,7 @@ function App() {
     if (localUser) {
       setUser(JSON.parse(localUser));
     } else {
-      fetch('https://finbloom-frontend.onrender.com/auth/google/callback/auth/user', { credentials: 'include' })
+      fetch('https://finbloom1-frontend.onrender.com/auth/google/callback/auth/user', { credentials: 'include' })
         .then((res) => {
           if (!res.ok) throw new Error('Not logged in');
           return res.json();
@@ -46,7 +46,7 @@ function App() {
 
   // ✅ Updated Logout handler
   const handleLogout = async () => {
-    await fetch('https://finbloom-frontend.onrender.com/logout', { credentials: 'include' });//logic for logout from the app
+    await fetch('https://finbloom1-frontend.onrender.com/logout', { credentials: 'include' });//logic for logout from the app
     localStorage.removeItem('user');
     setUser(null);
     window.scrollTo({ top: 0, behavior: 'smooth' }); // 👈 Scroll to top after logout
@@ -54,11 +54,11 @@ function App() {
 
   // OAuth login/signup
   const handleLoginClick = () => {
-    window.location.href = `https://finbloom-frontend.onrender.com/auth/google?prompt=select_account`;
+    window.location.href = `https://finbloom1-frontend.onrender.com/auth/google?prompt=select_account`;
   };
 
   const handleSignupClick = () => {
-    window.location.href = 'https://finbloom-frontend.onrender.com/auth/google?prompt=select_account';
+    window.location.href = 'https://finbloom1-frontend.onrender.com/auth/google?prompt=select_account';
   };
 
   const handleSwitchAuthMode = () => {
