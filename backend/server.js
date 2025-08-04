@@ -8,12 +8,7 @@ require("./config/passport"); // Load Google OAuth strategy
 const app = express();
 
 // Enable CORS for your frontend
-app.use(
-  cors({
-    origin: process.env.FRONTEND_URL, // e.g., http://localhost:3000
-    credentials: true, // Allow cookies/session
-  })
-);
+app.use(cors());
 
 // Set up session middleware
 app.use(
