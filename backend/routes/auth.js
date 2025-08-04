@@ -14,7 +14,7 @@ router.get(
   "/google/callback",
   passport.authenticate("google", {
     failureRedirect: "/login",
-    successRedirect: process.env.FRONTEND_URL + "/", // e.g., React route
+    successRedirect: process.env.FRONTEND_URL, // e.g., React route
   })
 );
 
