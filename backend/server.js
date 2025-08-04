@@ -46,7 +46,7 @@ app.get("/auth/user", (req, res) => {
 // Start server
 const PORT = 5000;
 app.listen(PORT, () => {
-  console.log(`https://finbloom-kmit.vercel.app`);
+  console.log(`https://finbloom1.onrender.com`);
 });
 
 
