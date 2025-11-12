@@ -1,64 +1,138 @@
-
-
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { Routes, Route, useSearchParams } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import Navigation from './components/Navigation';
 import AuthModal from './components/AuthModal';
-import HeroSection from './components/HeroSection';
-import AboutSection from './components/AboutSection';
-import LiveFinancialOverview from './components/LiveFinancialOverview';
-import HowItWorks from './components/HowItWorks';
-import Features from './components/Features';
-import Team from './components/Team';
-import ContactSection from './components/ContactSection';
+import ChatInterface from './components/ChatInterface';
+import Home from './components/Home';
+import History from './components/History';
 
 interface User {
   name: string;
   picture?: string;
+  id?: string;
 }
 
 function App() {
   const [user, setUser] = useState<User | null>(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
   // Load user from localStorage or server
   useEffect(() => {
     const localUser = localStorage.getItem('user');
     if (localUser) {
       setUser(JSON.parse(localUser));
-    } else {
-      fetch('https://finbloom1.onrender.com/auth/google/callback/auth/user', { credentials: 'include' })
+    }
+    
+    // Always check server for latest user state
+    fetch(`${API_URL}/auth/user`, { credentials: 'include' })
+      .then((res) => {
+        if (!res.ok) throw new Error('Not logged in');
+        return res.json();
+      })
+      .then((data) => {
+        setUser({
+          name: data.name,
+          picture: data.picture,
+          id: data.id,
+        });
+        localStorage.setItem('user', JSON.stringify({
+          name: data.name,
+          picture: data.picture,
+          id: data.id,
+        }));
+      })
+      .catch(() => {
+        setUser(null);
+        localStorage.removeItem('user');
+      });
+  }, [API_URL]);
+
+  // Handle auth callback errors
+  useEffect(() => {
+    const error = searchParams.get('error');
+    const message = searchParams.get('message');
+    const auth = searchParams.get('auth');
+
+    if (auth === 'success') {
+      // Refresh user data after successful auth
+      fetch(`${API_URL}/auth/user`, { credentials: 'include' })
         .then((res) => {
-          if (!res.ok) throw new Error('Not logged in');
-          return res.json();
+          if (res.ok) return res.json();
+          throw new Error('Not logged in');
         })
         .then((data) => {
-          setUser(data);
-          localStorage.setItem('user', JSON.stringify(data));
+          setUser({
+            name: data.name,
+            picture: data.picture,
+            id: data.id,
+          });
+          localStorage.setItem('user', JSON.stringify({
+            name: data.name,
+            picture: data.picture,
+            id: data.id,
+          }));
         })
         .catch(() => {
           setUser(null);
           localStorage.removeItem('user');
         });
+      
+      // Clean up URL
+      setSearchParams({});
     }
-  }, []);
 
-  // ✅ Updated Logout handler
+    if (error) {
+      let errorMessage = 'Authentication failed';
+      if (error === 'duplicate_signup') {
+        errorMessage = message || 'User already exists. Please login instead.';
+      } else if (error === 'user_not_found') {
+        errorMessage = message || 'User not found. Please signup first.';
+      } else if (error === 'auth_failed') {
+        errorMessage = 'Authentication failed. Please try again.';
+      }
+      
+      alert(errorMessage);
+      setSearchParams({});
+    }
+  }, [searchParams, API_URL, setSearchParams]);
+
+  // Logout handler
   const handleLogout = async () => {
-    await fetch('https://finbloom1.onrender.com/logout', { credentials: 'include' });//logic for logout from the app
-    localStorage.removeItem('user');
-    setUser(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' }); // 👈 Scroll to top after logout
+    try {
+      const response = await fetch(`${API_URL}/auth/logout`, { 
+        credentials: 'include',
+        method: 'GET'
+      });
+      
+      if (response.ok) {
+        localStorage.removeItem('user');
+        setUser(null);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        console.error('Logout failed:', response.statusText);
+        localStorage.removeItem('user');
+        setUser(null);
+      }
+    } catch (error) {
+      console.error('Logout error:', error);
+      localStorage.removeItem('user');
+      setUser(null);
+    }
   };
 
   // OAuth login/signup
   const handleLoginClick = () => {
-    window.location.href = `https://finbloom1.onrender.com/auth/google?prompt=select_account`;
+    window.location.href = `${API_URL}/auth/google/login`;
   };
 
   const handleSignupClick = () => {
-    window.location.href = 'https://finbloom1.onrender.com/auth/google?prompt=select_account';
+    window.location.href = `${API_URL}/auth/google/signup`;
   };
 
   const handleSwitchAuthMode = () => {
@@ -73,7 +147,7 @@ function App() {
       transition={{ duration: 0.5 }}
     >
       <Navigation
-        user={user}
+        user={user ? { name: user.name, picture: user.picture ?? '' } : null}
         onLoginClick={handleLoginClick}
         onSignupClick={handleSignupClick}
         onLogout={handleLogout}
@@ -86,52 +160,18 @@ function App() {
         onSwitchMode={handleSwitchAuthMode}
       />
 
-      <main>
-        <div id="home">
-          <HeroSection />
-        </div>
+      <ChatInterface 
+        user={user} 
+        isOpen={isChatOpen}
+        onToggle={() => setIsChatOpen(!isChatOpen)}
+      />
 
-        <div id="about">
-          <AboutSection />
-        </div>
-
-        <LiveFinancialOverview />
-        <HowItWorks />
-
-        <div id="features">
-          <Features />
-        </div>
-
-        <div id="team">
-          <Team />
-        </div>
-
-        <ContactSection />
-      </main>
-
-      <footer className="bg-navy-900 text-white py-16 border-t border-mint-400/20">
-        <div className="max-w-7xl mx-auto px-6 text-center">
-          <motion.div
-            className="mb-10"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-          >
-            <h3 className="text-4xl font-bold mb-6 text-gradient-mint">FinBloom</h3>
-            <p className="text-navy-300 max-w-3xl mx-auto text-lg font-medium leading-relaxed">
-              Empowering financial decisions with real-time AI intelligence.
-              Built for the future of finance.
-            </p>
-          </motion.div>
-
-          <div className="border-t border-navy-700 pt-8">
-            <p className="text-navy-400 text-sm font-medium">
-              © 2025 FinBloom. Built with React, TypeScript, and cutting-edge AI technology.
-            </p>
-          </div>
-        </div>
-      </footer>
+      <AnimatePresence mode="wait">
+        <Routes>
+          <Route path="/" element={<Home onChatClick={() => setIsChatOpen(true)} />} />
+          <Route path="/history" element={<History />} />
+        </Routes>
+      </AnimatePresence>
     </motion.div>
   );
 }

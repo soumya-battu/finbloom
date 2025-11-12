@@ -1,8 +1,16 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { TrendingUp, MessageCircle, BarChart3, Sparkles } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { TrendingUp, MessageCircle, BarChart3, Sparkles, History } from 'lucide-react';
 
-const HeroSection: React.FC = () => {
+interface HeroSectionProps {
+  onChatClick?: () => void;
+  onLiveClick?: () => void;
+}
+
+const HeroSection: React.FC<HeroSectionProps> = ({ onChatClick, onLiveClick }) => {
+  const navigate = useNavigate();
+
   return (
     <section id="home" className="relative min-h-screen bg-gradient-to-br from-navy-900 via-navy-800 to-navy-700 flex items-center justify-center overflow-hidden pt-20">
       {/* Animated Background Particles */}
@@ -98,12 +106,13 @@ const HeroSection: React.FC = () => {
 
         {/* CTA Buttons */}
         <motion.div
-          className="flex flex-col sm:flex-row gap-6 justify-center items-center"
+          className="flex flex-col sm:flex-row gap-6 justify-center items-center flex-wrap"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
         >
           <motion.button
+            onClick={onChatClick}
             className="group glass-mint hover:bg-mint-500/20 text-white px-10 py-5 rounded-2xl text-lg font-semibold transition-all duration-300 flex items-center gap-3 hover-lift neomorphism"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -113,12 +122,23 @@ const HeroSection: React.FC = () => {
           </motion.button>
           
           <motion.button
+            onClick={onLiveClick}
             className="group glass border-2 border-mint-400/30 hover:border-mint-400/60 text-mint-400 hover:text-white px-10 py-5 rounded-2xl text-lg font-semibold transition-all duration-300 flex items-center gap-3 hover-lift"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
             <BarChart3 className="w-6 h-6 group-hover:animate-pulse" />
             See Live Market Updates
+          </motion.button>
+
+          <motion.button
+            onClick={() => navigate('/history')}
+            className="group glass border-2 border-mint-400/30 hover:border-mint-400/60 text-mint-400 hover:text-white px-10 py-5 rounded-2xl text-lg font-semibold transition-all duration-300 flex items-center gap-3 hover-lift"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            <History className="w-6 h-6 group-hover:animate-pulse" />
+            View Chat History
           </motion.button>
         </motion.div>
 

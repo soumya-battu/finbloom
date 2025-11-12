@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Info, Users, Mail, LogIn, UserPlus, TrendingUp, LogOut } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Menu, X, Home, Info, Users, Mail, LogIn, UserPlus, TrendingUp, LogOut, History } from 'lucide-react';
 
 interface NavigationProps {
   user: { name: string; picture: string } | null;
@@ -21,6 +22,8 @@ const Navigation: React.FC<NavigationProps> = ({ user, onLoginClick, onSignupCli
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 50);
@@ -37,8 +40,16 @@ const Navigation: React.FC<NavigationProps> = ({ user, onLoginClick, onSignupCli
   ];
 
   const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) element.scrollIntoView({ behavior: 'smooth' });
+    if (location.pathname !== '/') {
+      navigate('/');
+      setTimeout(() => {
+        const element = document.querySelector(href);
+        if (element) element.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    } else {
+      const element = document.querySelector(href);
+      if (element) element.scrollIntoView({ behavior: 'smooth' });
+    }
     setIsMobileMenuOpen(false);
   };
 
@@ -127,7 +138,20 @@ const Navigation: React.FC<NavigationProps> = ({ user, onLoginClick, onSignupCli
                       exit={{ opacity: 0, y: -10 }}
                     >
                       <button
-                        onClick={onLogout}
+                        onClick={() => {
+                          setShowUserMenu(false);
+                          navigate('/history');
+                        }}
+                        className="w-full text-left px-4 py-3 text-white hover:bg-navy-700 rounded-xl flex items-center gap-2"
+                      >
+                        <History className="w-4 h-4" />
+                        History
+                      </button>
+                      <button
+                        onClick={() => {
+                          setShowUserMenu(false);
+                          onLogout();
+                        }}
                         className="w-full text-left px-4 py-3 text-white hover:bg-navy-700 rounded-xl flex items-center gap-2"
                       >
                         <LogOut className="w-4 h-4" />
@@ -237,20 +261,36 @@ const Navigation: React.FC<NavigationProps> = ({ user, onLoginClick, onSignupCli
                       </motion.button>
                     </>
                   ) : (
-                    <motion.button
-                      onClick={() => {
-                        onLogout();
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className="w-full glass border border-red-400 text-red-400 p-4 rounded-xl font-medium flex items-center justify-center gap-3"
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, delay: 0.6 }}
-                      whileHover={{ scale: 1.02 }}
-                    >
-                      <LogOut className="w-5 h-5" />
-                      Logout
-                    </motion.button>
+                    <>
+                      <motion.button
+                        onClick={() => {
+                          setIsMobileMenuOpen(false);
+                          navigate('/history');
+                        }}
+                        className="w-full glass border border-mint-400/30 text-mint-400 p-4 rounded-xl font-medium flex items-center justify-center gap-3"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.3, delay: 0.6 }}
+                        whileHover={{ scale: 1.02 }}
+                      >
+                        <History className="w-5 h-5" />
+                        History
+                      </motion.button>
+                      <motion.button
+                        onClick={() => {
+                          setIsMobileMenuOpen(false);
+                          onLogout();
+                        }}
+                        className="w-full glass border border-red-400 text-red-400 p-4 rounded-xl font-medium flex items-center justify-center gap-3"
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.3, delay: 0.7 }}
+                        whileHover={{ scale: 1.02 }}
+                      >
+                        <LogOut className="w-5 h-5" />
+                        Logout
+                      </motion.button>
+                    </>
                   )}
                 </div>
               </div>

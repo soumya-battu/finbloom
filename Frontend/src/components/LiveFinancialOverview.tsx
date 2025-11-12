@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { TrendingUp, TrendingDown } from 'lucide-react';
+import { TrendingUp, TrendingDown, MessageCircle } from 'lucide-react';
 import { mockStocks, mockCrypto } from '../data/mockData';
 import { StockData, CryptoData } from '../types';
 
-const LiveFinancialOverview: React.FC = () => {
+interface LiveFinancialOverviewProps {
+  onChatClick?: () => void;
+}
+
+const LiveFinancialOverview: React.FC<LiveFinancialOverviewProps> = ({ onChatClick }) => {
   const [stocks] = useState<StockData[]>(mockStocks);
   const [crypto] = useState<CryptoData[]>(mockCrypto);
 
@@ -80,7 +84,23 @@ const LiveFinancialOverview: React.FC = () => {
           transition={{ duration: 0.8 }}
           viewport={{ once: true }}
         >
-          <h2 className="text-5xl font-bold text-white mb-6">Live Market Overview</h2>
+          <div className="flex items-center justify-center gap-4 mb-6">
+            <h2 className="text-5xl font-bold text-white">Live Market Overview</h2>
+            {onChatClick && (
+              <motion.button
+                onClick={onChatClick}
+                className="glass-mint text-white px-6 py-3 rounded-xl font-medium flex items-center gap-2 hover-lift"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                <MessageCircle className="w-5 h-5" />
+                Chat with AI
+              </motion.button>
+            )}
+          </div>
           <p className="text-navy-300 text-xl font-medium">Real-time data from global financial markets</p>
         </motion.div>
 
